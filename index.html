@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BOUNCE — NEW CHAPTER</title>
+
+  <!--
+  ============================================================
+    BOUNCE — NEW CHAPTER | Landing Page
+  ============================================================
+    Diseño: estética ultraminimalista inspirada en yeezy.com
+    Fuente: Pavelt (CDN gratuito, solo uso personal)
+    Paleta: monocromática — negro, blanco, grises
+    Estructura:
+      1. NAV        — barra fija con logo SVG + links
+      2. HERO       — pantalla completa con logo grande + CTA
+      3. MARQUEE    — ticker animado con palabras clave
+      4. INFO       — grilla con datos del evento
+      5. LINEUP     — lista de artistas
+      6. TICKETS    — sección blanca con tiers de precios
+      7. FOOTER     — logo + redes + copyright
+
+    Para continuar:
+    - Buscar "TODO" en el archivo para encontrar los puntos a completar
+    - Los colores se definen como variables CSS en :root (línea ~30)
+    - Toda la tipografía usa 'Pavelt' — cambiar en body si se desea otra
+  ============================================================
+  -->
+
+  <!-- Fuente Pavelt desde CDN — solo uso personal gratuito.
+       Para uso comercial comprar licencia en creativefabrica.com -->
+  <link href="https://fonts.cdnfonts.com/css/pavelt" rel="stylesheet">
+
+  <style>
+    /* Reset universal — elimina margin/padding del navegador */
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    /* ============================================================
+       VARIABLES GLOBALES
+       Toda la paleta de colores está acá. Modificar desde aquí
+       para cambiar la estética del sitio entero.
+    ============================================================ */
+    :root {
+      --black:  #000000;
+      --white:  #ffffff;
+      --grey-1: #111111; /* fondo casi negro, usado en hero bg-text */
+      --grey-2: #1a1a1a; /* bordes de secciones */
+      --grey-3: #333333; /* bordes hover, fondos sutiles */
+      --grey-4: #666666; /* texto secundario, labels */
+      --grey-5: #999999; /* texto terciario, subtítulos hero */
+      --grey-6: #cccccc; /* texto en lineup (estado normal) */
+    }
+
+    /* Scroll suave al clickear links internos (#info, #tickets, etc.) */
+    html { scroll-behavior: smooth; }
+
+    /* Base del sitio — fondo negro, texto blanco, fuente Pavelt en todo */
+    body {
+      background: var(--black);
+      color: var(--white);
+      font-family: 'Pavelt', sans-serif;
+      font-weight: 400;
+      cursor: crosshair; /* cursor en forma de cruz — estilo editorial */
+      overflow-x: hidden;
+    }
+
+    /* ============================================================
+       CURSOR PERSONALIZADO
+       Punto blanco que sigue el mouse. Al hacer hover sobre
+       elementos interactivos se agranda (efecto "blob").
+       mix-blend-mode: difference hace que invierta colores
+       según el fondo que tiene debajo.
+    ============================================================ */
+    .cursor {
+      width: 8px; height: 8px;
+      background: var(--white);
+      border-radius: 50%;
+      position: fixed;
+      top: 0; left: 0;
+      pointer-events: none; /* no bloquea clicks */
+      z-index: 9999;
+      transform: translate(-50%, -50%);
+      transition: transform 0.1s ease, width 0.2s ease, height 0.2s ease, background 0.2s ease;
+      mix-blend-mode: difference;
+    }
+    /* Estado hover: el punto se agranda cuando está sobre un link/botón */
+    .cursor.hover {
+      width: 40px; height: 40px;
+      background: var(--white);
+    }
+
+    /* ============================================================
+       NAVEGACIÓN
+       Barra fija arriba. mix-blend-mode: difference hace que
+       el logo se vea siempre sin importar el fondo de abajo.
+    ============================================================ */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 40px;
+      mix-blend-mode: difference;
+    }
+
+    /* Logo SVG en el nav — altura fija, ancho automático */
+    .nav-logo {
+      display: inline-flex;
+      align-items: center;
+      text-decoration: none;
+      height: 18px;
+    }
+    .nav-logo svg {
+      height: 18px;
+      width: auto;
+      fill: var(--white);
+      transition: opacity 0.2s;
+    }
+    .nav-logo:hover svg { opacity: 0.5; }
+
+    /* Links de navegación */
+    .nav-links {
+      display: flex;
+      gap: 40px;
+      list-style: none;
+    }
+    .nav-links a {
+      font-family: 'Pavelt', sans-serif;
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--white);
+      text-decoration: none;
+      transition: opacity 0.2s;
+    }
+    .nav-links a:hover { opacity: 0.4; }
+
+    /* ============================================================
+       HERO — SECCIÓN PRINCIPAL
+       Ocupa el 100% del viewport. El logo SVG grande está
+       centrado. El contenido (eyebrow + logo + CTA) va abajo.
+    ============================================================ */
+    .hero {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end; /* contenido pegado abajo */
+      padding: 0 40px 60px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Fondo negro del hero */
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      background: var(--black);
+      z-index: 0;
+    }
+
+    /* Texto enorme de fondo — "BOUNCE" en gris muy oscuro,
+       decorativo, con animación de pulso suave */
+    .hero-bg-text {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-family: 'Pavelt', sans-serif;
+      font-size: clamp(180px, 28vw, 420px); /* responsive: mín 180px, máx 420px */
+      color: var(--grey-1);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+      user-select: none;
+      pointer-events: none;
+      animation: bgPulse 8s ease-in-out infinite;
+    }
+    @keyframes bgPulse {
+      0%, 100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+      50%       { opacity: 0.6; transform: translate(-50%, -50%) scale(1.02); }
+    }
+
+    /* Contenedor del contenido del hero — encima del bg */
+    .hero-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* Texto pequeño arriba del logo — fecha/ciudad
+       Aparece con animación fadeUp al cargar la página */
+    .hero-eyebrow {
+      font-family: 'Pavelt', sans-serif;
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--grey-5);
+      margin-bottom: 16px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.2s forwards; /* delay 0.2s */
+    }
+
+    /* Título principal del hero (contiene el logo SVG + "NEW CHAPTER") */
+    .hero-title {
+      font-family: 'Pavelt', sans-serif;
+      font-size: clamp(72px, 12vw, 160px);
+      line-height: 0.9;
+      letter-spacing: 0.02em;
+      margin-bottom: 24px;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.4s forwards; /* delay 0.4s */
+    }
+    .hero-title span { display: block; }
+
+    /* SVG del logo dentro del hero — escala responsive */
+    .hero-logo-svg svg {
+      width: clamp(260px, 55vw, 780px);
+      height: auto;
+      fill: var(--white);
+      display: block;
+      margin-bottom: 20px;
+    }
+
+    /* Subtítulo "NEW CHAPTER" debajo del logo */
+    .hero-title .sub {
+      font-family: 'Pavelt', sans-serif;
+      font-size: clamp(22px, 3.5vw, 48px);
+      font-weight: 300;
+      letter-spacing: 0.4em;
+      color: var(--grey-5);
+      line-height: 1.2;
+    }
+
+    /* Fila con venue + botón CTA */
+    .hero-meta {
+      display: flex;
+      gap: 60px;
+      align-items: flex-end;
+      opacity: 0;
+      animation: fadeUp 0.8s ease 0.6s forwards; /* delay 0.6s */
+    }
+
+    /* Texto con venue/fecha */
+    .hero-date {
+      font-family: 'Pavelt', sans-serif;
+      font-size: 13px;
+      font-weight: 400;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--grey-4);
+    }
+
+    /* Botón "Entradas" — fondo blanco, texto negro */
+    .hero-cta {
+      display: inline-block;
+      font-family: 'Pavelt', sans-serif;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--black);
+      background: var(--white);
+      padding: 14px 32px;
+      text-decoration: none;
+      transition: background 0.3s, color 0.3s;
+    }
+    .hero-cta:hover {
+      background: var(--grey-3);
+      color: var(--white);
+    }
+
+    /* Indicador "Scroll" vertical en el costado derecho del hero */
+    .hero-scroll {
+      position: absolute;
+      bottom: 60px;
+      right: 40px;
+      writing-mode: vertical-rl; /* texto vertical */
+      font-family: 'Pavelt', sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--grey-4);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      animation: fadeIn 1s ease 1s forwards;
+    }
+    /* Línea decorativa que crece debajo del texto "Scroll" */
+    .hero-scroll::after {
+      content: '';
+      display: block;
+      width: 1px;
+      height: 40px;
+      background: var(--grey-4);
+      animation: lineGrow 1.5s ease 1.2s both;
+    }
+    @keyframes lineGrow {
+      from { height: 0; }
+      to   { height: 40px; }
+    }
+
+    /* ============================================================
+       MARQUEE — TICKER ANIMADO
+       Dos filas de texto que corren horizontalmente en loop.
+       El segundo marquee (footer) corre en sentido inverso.
+       Para cambiar la velocidad: modificar "20s" en la animación.
+       Más segundos = más lento. Menos = más rápido.
+    ============================================================ */
+    .marquee-wrap {
+      overflow: hidden;
+      padding: 32px 0;
+      border-top: 1px solid var(--grey-2);
+      border-bottom: 1px solid var(--grey-2);
+      background: var(--black);
+    }
+    .marquee-track {
+      display: flex;
+      white-space: nowrap;
+      animation: marquee 20s linear infinite;
+      gap: 0;
+    }
+    /* Palabras del marquee */
+    .marquee-track span {
+      font-family: 'Pavelt', sans-serif;
+      font-size: 13px;
+      letter-spacing: 0.3em;
+      color: var(--grey-3);
+      padding: 0 40px;
+      text-transform: uppercase;
+    }
+    /* Puntos separadores */
+    .marquee-track span.dot {
+      color: var(--grey-4);
+      font-size: 8px;
+      padding: 0;
+    }
+    /* El contenido está duplicado para que el loop sea infinito sin saltos.
+       translateX(-50%) mueve la pista exactamente la mitad (= una copia) */
+    @keyframes marquee {
+      from { transform: translateX(0); }
+      to   { transform: translateX(-50%); }
+    }
+
+    /* ============================================================
+       SECCIONES GENERALES
+    ============================================================ */
+    .section { padding: 100px 40px; }
+
+    /* Label de sección con línea decorativa a la derecha */
+    .section-label {
+      font-family: 'Pavelt', sans-serif;
+      font-size: 10px;
+      font-weight: 400;
+      letter-spacing: 0.4em;
+      text-transform: uppercase;
+      color: var(--grey-4);
+      margin-bottom: 60px;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+    .section-label::after {
+      content: '';
+      flex: 1;
+      max-width: 60px;
+      height: 1px;
+      background: var(--grey-3);
+    }
+
+    /* ============================================================
+       SECCIÓN INFO — GRILLA DE DATOS DEL EVENTO
+       Grid 2x2. Los bordes forman una grilla visual.
+       TODO: completar datos reales.
+    ============================================================ */
+    .venue-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0;
+      border-top: 1px solid var(--grey-2);
+    }
+    .venue-item {
+      padding: 48px 0;
+      border-bottom: 1px solid var(--grey-2);
+    }
+    .venue-item:nth-child(odd)  { padding-right: 60px; border-right: 1px solid var(--grey-2); }
+    .venue-item:nth-child(even) { padding-left: 60px; }
+
+    .venue-item-label {
+      font-family: 'Pavelt', sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--grey-4);
+      margin-bottom: 14px;
+    }
+    .venue-item-value {
+      font-family: 'Pavelt', sans-serif;
+      font-size: clamp(32px, 4vw, 52px);
+      letter-spacing: 0.04em;
+      line-height: 1;
+    }
+    .venue-item-sub {
+      font-family: 'Pavelt', sans-serif;
+      font-size: 13px;
+      font-weight: 300;
+      color: var(--grey-4);
+      margin-top: 6px;
+    }
+
+    /* ============================================================
+       SECCIÓN LINEUP
+       TODO: reemplazar "TBA" con los artistas reales.
+       Para agregar un artista: duplicar un .lineup-item completo.
+    ============================================================ */
+    .lineup-list { border-top: 1px solid var(--grey-2); }
+
+    .lineup-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 28px 0;
+      border-bottom: 1px solid var(--grey-2);
+      transition: padding-left 0.3s ease;
+      cursor: pointer;
+    }
+    .lineup-item:hover { padding-left: 16px; }
+    .lineup-item:hover .lineup-name { color: var(--white); }
+
+    .lineup-name {
+      font-family: 'Pavelt', sans-serif;
+      font-size: clamp(28px, 4vw, 48px);
+      letter-spacing: 0.04em;
+      color: var(--grey-6);
+      transition: color 0.3s;
+    }
+    .lineup-tag {
+      font-family: 'Pavelt', sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--grey-4);
+      border: 1px solid var(--grey-3);
+      padding: 6px 14px;
+    }
+
+    /* ============================================================
+       SECCIÓN TICKETS
+       Fondo blanco — inversión del esquema negro.
+       TODO: reemplazar "$X" con precios reales.
+       TODO: conectar botones a pasarela de pagos (ej. MercadoPago).
+    ============================================================ */
+    .ticket-section {
+      background: var(--white);
+      color: var(--black);
+      padding: 100px 40px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .ticket-title {
+      font-family: 'Pavelt', sans-serif;
+      font-size: clamp(60px, 8vw, 110px);
+      line-height: 0.9;
+      letter-spacing: 0.02em;
+    }
+    .ticket-title .accent {
+      display: block;
+      font-family: 'Pavelt', sans-serif;
+      font-size: clamp(14px, 2vw, 22px);
+      font-weight: 300;
+      letter-spacing: 0.4em;
+      color: #666;
+      margin-bottom: 8px;
+    }
+    .ticket-tiers {
+      display: flex;
+      flex-direction: column;
+      border-top: 1px solid #e5e5e5;
+    }
+    .ticket-tier {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 24px 0;
+      border-bottom: 1px solid #e5e5e5;
+    }
+    .tier-info { flex: 1; }
+    .tier-name {
+      font-family: 'Pavelt', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .tier-desc {
+      font-size: 12px;
+      font-weight: 300;
+      color: #666;
+    }
+    .tier-price {
+      font-family: 'Pavelt', sans-serif;
+      font-size: 32px;
+      letter-spacing: 0.04em;
+      margin: 0 28px;
+    }
+    /* TODO: reemplazar button por <a href="URL_MERCADOPAGO"> si es link externo */
+    .tier-btn {
+      font-family: 'Pavelt', sans-serif;
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      background: var(--black);
+      color: var(--white);
+      border: none;
+      padding: 12px 20px;
+      cursor: crosshair;
+      transition: background 0.2s;
+    }
+    .tier-btn:hover { background: #333; }
+
+    /* ============================================================
+       FOOTER
+       TODO: reemplazar href="#" con links reales de redes sociales.
+    ============================================================ */
+    footer {
+      padding: 60px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-top: 1px solid var(--grey-2);
+    }
+    .footer-logo {
+      font-family: 'Pavelt', sans-serif;
+      font-size: 48px;
+      letter-spacing: 0.1em;
+      line-height: 1;
+    }
+    .footer-logo .sub {
+      display: block;
+      font-family: 'Pavelt', sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.4em;
+      color: var(--grey-4);
+      margin-top: 4px;
+    }
+    .footer-right { text-align: right; }
+    .footer-social {
+      display: flex;
+      gap: 28px;
+      justify-content: flex-end;
+      margin-bottom: 24px;
+    }
+    .footer-social a {
+      font-family: 'Pavelt', sans-serif;
+      font-size: 10px;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--grey-4);
+      text-decoration: none;
+      transition: color 0.2s;
+    }
+    .footer-social a:hover { color: var(--white); }
+    .footer-copy {
+      font-family: 'Pavelt', sans-serif;
+      font-size: 11px;
+      color: var(--grey-3);
+      letter-spacing: 0.04em;
+    }
+
+    /* ============================================================
+       ANIMACIONES DE ENTRADA
+    ============================================================ */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to   { opacity: 1; }
+    }
+
+    /* ============================================================
+       SCROLL REVEAL
+       Elementos con .reveal arrancan invisibles.
+       El JS agrega .visible cuando entran al viewport.
+    ============================================================ */
+    .reveal {
+      opacity: 0;
+      transform: translateY(20px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ============================================================
+       RESPONSIVE — MOBILE (menos de 768px)
+       TODO: implementar menú hamburguesa para .nav-links oculto.
+    ============================================================ */
+    @media (max-width: 768px) {
+      nav { padding: 20px 24px; }
+      .nav-links { display: none; } /* TODO: menú hamburguesa */
+      .hero { padding: 0 24px 48px; }
+      .section { padding: 72px 24px; }
+      .venue-grid { grid-template-columns: 1fr; }
+      .venue-item:nth-child(odd)  { padding-right: 0; border-right: none; }
+      .venue-item:nth-child(even) { padding-left: 0; }
+      .ticket-section { grid-template-columns: 1fr; padding: 72px 24px; gap: 48px; }
+      footer { padding: 48px 24px; flex-direction: column; align-items: flex-start; gap: 40px; }
+      .footer-right { text-align: left; }
+      .footer-social { justify-content: flex-start; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Cursor personalizado — movido por JS al final del archivo -->
+  <div class="cursor" id="cursor"></div>
+
+  <!-- ============================================================
+    NAV
+    TODO: agregar menú hamburguesa para mobile.
+    TODO: considerar agregar fondo semitransparente al hacer scroll.
+  ============================================================ -->
+  <nav>
+    <a href="#" class="nav-logo" aria-label="BOUNCE">
+      <!-- Logo vectorizado BOUNCE inline — paths del SVG original -->
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5389.43 831.11"><g><path d="m559.44,12.89H0v158.92h559.44c108.45,0,107.38,163.22,0,163.22H0v161.07h559.44c108.45,0,107.38,162.14,0,162.14H0v159.99h559.44c67.65,0,127.78-27.92,172.88-71.94,92.35-88.05,88.05-235.16,7.52-333.95,137.44-149.25,26.84-399.45-180.4-399.45Z"/><path d="m1310.04,0c-117.04,0-220.13,47.25-299.59,121.34-52.62,52.61-91.27,117.04-110.6,191.13h170.73c11.81-30.07,31.14-55.84,53.69-77.31,46.17-46.17,111.67-75.17,185.77-75.17s138.52,28.99,184.69,75.17c47.25,46.17,76.24,109.53,76.24,178.25s-28.99,136.37-76.24,182.54c-46.17,48.32-111.67,74.09-184.69,74.09s-139.59-25.77-185.77-74.09c-22.55-21.48-41.88-48.32-53.69-75.16h-170.73c19.33,71.94,57.98,137.44,110.6,190.06,79.46,74.09,182.54,120.27,299.59,120.27s220.13-46.17,297.44-120.27c76.24-77.31,124.56-180.39,124.56-297.44s-48.32-217.98-124.56-292.07C1530.17,47.25,1428.15,0,1310.04,0Z"/><path d="m2495.53,419.84c0,318.91-498.24,332.87-498.24,0V11.8h-159.99v408.04c0,525.08,819.3,540.11,819.3,0V11.8h-161.07v408.04Z"/><path d="m2760.76,411.27v408.04h161.07v-408.04c0-318.91,498.24-332.87,498.24,0v408.04h159.99v-408.04c0-525.08-819.3-540.11-819.3,0Z"/><path d="m4108.37,159.99c74.09,0,139.59,28.99,185.77,75.17,22.55,21.47,41.88,47.25,53.69,77.31h170.73c-19.33-74.09-57.98-138.52-110.6-191.13-79.46-74.09-182.54-121.34-299.59-121.34s-220.13,47.25-297.44,121.34c-76.24,74.09-124.56,179.32-124.56,292.07s48.32,220.13,124.56,297.44c77.31,74.09,179.32,120.27,297.44,120.27s220.13-46.17,299.59-120.27c52.62-52.61,91.27-118.11,110.6-190.06h-170.73c-11.81,26.84-31.14,53.69-53.69,75.16-46.17,48.32-111.67,74.09-185.77,74.09s-138.52-25.77-184.69-74.09c-47.25-46.17-76.24-110.6-76.24-182.54s28.99-132.08,76.24-178.25c46.17-46.17,111.67-75.17,184.69-75.17Z"/><path d="m4868.64,171.81h520.79V12.89h-520.79c-205.09,0-309.25,250.19-180.39,399.45-118.12,173.96-32.21,405.89,180.39,405.89h520.79v-159.99h-520.79c-103.08,0-104.15-162.14,0-162.14h520.79v-161.07h-520.79c-106.3,0-102.01-163.22,0-163.22Z"/></g></svg>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#info">Info</a></li>
+      <li><a href="#lineup">Lineup</a></li>
+      <li><a href="#tickets">Tickets</a></li>
+      <li><a href="#contact">Contacto</a></li>
+    </ul>
+  </nav>
+
+  <!-- ============================================================
+    HERO
+    TODO: actualizar eyebrow con fecha exacta cuando esté confirmada.
+    TODO: actualizar .hero-date con venue/horario.
+  ============================================================ -->
+  <section class="hero">
+    <div class="hero-bg">
+      <!-- "BOUNCE" decorativo de fondo — solo visual -->
+      <div class="hero-bg-text">BOUNCE</div>
+    </div>
+    <div class="hero-content">
+      <p class="hero-eyebrow">Buenos Aires — Junio 2025</p> <!-- TODO: fecha exacta -->
+      <h1 class="hero-title">
+        <span class="hero-logo-svg">
+          <!-- Logo SVG principal — mismo viewBox que el del nav, más grande -->
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5389.43 831.11" aria-label="BOUNCE"><g><path d="m559.44,12.89H0v158.92h559.44c108.45,0,107.38,163.22,0,163.22H0v161.07h559.44c108.45,0,107.38,162.14,0,162.14H0v159.99h559.44c67.65,0,127.78-27.92,172.88-71.94,92.35-88.05,88.05-235.16,7.52-333.95,137.44-149.25,26.84-399.45-180.4-399.45Z"/><path d="m1310.04,0c-117.04,0-220.13,47.25-299.59,121.34-52.62,52.61-91.27,117.04-110.6,191.13h170.73c11.81-30.07,31.14-55.84,53.69-77.31,46.17-46.17,111.67-75.17,185.77-75.17s138.52,28.99,184.69,75.17c47.25,46.17,76.24,109.53,76.24,178.25s-28.99,136.37-76.24,182.54c-46.17,48.32-111.67,74.09-184.69,74.09s-139.59-25.77-185.77-74.09c-22.55-21.48-41.88-48.32-53.69-75.16h-170.73c19.33,71.94,57.98,137.44,110.6,190.06,79.46,74.09,182.54,120.27,299.59,120.27s220.13-46.17,297.44-120.27c76.24-77.31,124.56-180.39,124.56-297.44s-48.32-217.98-124.56-292.07C1530.17,47.25,1428.15,0,1310.04,0Z"/><path d="m2495.53,419.84c0,318.91-498.24,332.87-498.24,0V11.8h-159.99v408.04c0,525.08,819.3,540.11,819.3,0V11.8h-161.07v408.04Z"/><path d="m2760.76,411.27v408.04h161.07v-408.04c0-318.91,498.24-332.87,498.24,0v408.04h159.99v-408.04c0-525.08-819.3-540.11-819.3,0Z"/><path d="m4108.37,159.99c74.09,0,139.59,28.99,185.77,75.17,22.55,21.47,41.88,47.25,53.69,77.31h170.73c-19.33-74.09-57.98-138.52-110.6-191.13-79.46-74.09-182.54-121.34-299.59-121.34s-220.13,47.25-297.44,121.34c-76.24,74.09-124.56,179.32-124.56,292.07s48.32,220.13,124.56,297.44c77.31,74.09,179.32,120.27,297.44,120.27s220.13-46.17,299.59-120.27c52.62-52.61,91.27-118.11,110.6-190.06h-170.73c-11.81,26.84-31.14,53.69-53.69,75.16-46.17,48.32-111.67,74.09-185.77,74.09s-138.52-25.77-184.69-74.09c-47.25-46.17-76.24-110.6-76.24-182.54s28.99-132.08,76.24-178.25c46.17-46.17,111.67-75.17,184.69-75.17Z"/><path d="m4868.64,171.81h520.79V12.89h-520.79c-205.09,0-309.25,250.19-180.39,399.45-118.12,173.96-32.21,405.89,180.39,405.89h520.79v-159.99h-520.79c-103.08,0-104.15-162.14,0-162.14h520.79v-161.07h-520.79c-106.3,0-102.01-163.22,0-163.22Z"/></g></svg>
+        </span>
+        <span class="sub">NEW CHAPTER</span>
+      </h1>
+      <div class="hero-meta">
+        <span class="hero-date">Espacio Simona — Colegiales</span> <!-- TODO: venue + horario -->
+        <a href="#tickets" class="hero-cta">Entradas</a>
+      </div>
+    </div>
+    <div class="hero-scroll">Scroll</div>
+  </section>
+
+  <!-- ============================================================
+    MARQUEE 1
+    El contenido está duplicado intencionalmente para el loop.
+    TODO: editar palabras según el concepto del evento.
+  ============================================================ -->
+  <div class="marquee-wrap">
+    <div class="marquee-track">
+      <span>Bounce</span><span class="dot">·</span>
+      <span>New Chapter</span><span class="dot">·</span>
+      <span>Buenos Aires</span><span class="dot">·</span>
+      <span>Colegiales</span><span class="dot">·</span>
+      <span>Espacio Simona</span><span class="dot">·</span>
+      <span>Junio 2025</span><span class="dot">·</span>
+      <span>Trap</span><span class="dot">·</span>
+      <span>Hip Hop</span><span class="dot">·</span>
+      <!-- Duplicado para loop sin saltos -->
+      <span>Bounce</span><span class="dot">·</span>
+      <span>New Chapter</span><span class="dot">·</span>
+      <span>Buenos Aires</span><span class="dot">·</span>
+      <span>Colegiales</span><span class="dot">·</span>
+      <span>Espacio Simona</span><span class="dot">·</span>
+      <span>Junio 2025</span><span class="dot">·</span>
+      <span>Trap</span><span class="dot">·</span>
+      <span>Hip Hop</span><span class="dot">·</span>
+    </div>
+  </div>
+
+  <!-- ============================================================
+    SECCIÓN INFO
+    TODO: completar fecha exacta, horario, dirección completa.
+  ============================================================ -->
+  <section class="section" id="info">
+    <p class="section-label reveal">El Evento</p>
+    <div class="venue-grid">
+      <div class="venue-item reveal">
+        <p class="venue-item-label">Venue</p>
+        <p class="venue-item-value">Espacio Simona</p>
+        <p class="venue-item-sub">Colegiales, Buenos Aires</p>
+      </div>
+      <div class="venue-item reveal">
+        <p class="venue-item-label">Fecha</p>
+        <p class="venue-item-value">Junio 2025</p> <!-- TODO: fecha exacta -->
+        <p class="venue-item-sub">TBA — Seguí las novedades</p>
+      </div>
+      <div class="venue-item reveal">
+        <p class="venue-item-label">Edición</p>
+        <p class="venue-item-value">New Chapter</p>
+        <p class="venue-item-sub">Un nuevo ciclo comienza</p>
+      </div>
+      <div class="venue-item reveal">
+        <p class="venue-item-label">Contacto</p>
+        <p class="venue-item-value">@bounce_club</p>
+        <p class="venue-item-sub">Instagram · TikTok</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+    SECCIÓN LINEUP
+    TODO: reemplazar "TBA" con nombres de artistas reales.
+    Para agregar más: copiar y pegar un bloque .lineup-item completo.
+  ============================================================ -->
+  <section class="section" id="lineup">
+    <p class="section-label reveal">Lineup</p>
+    <div class="lineup-list">
+      <div class="lineup-item reveal">
+        <span class="lineup-name">TBA</span> <!-- TODO: nombre artista -->
+        <span class="lineup-tag">Headliner</span>
+      </div>
+      <div class="lineup-item reveal">
+        <span class="lineup-name">TBA</span>
+        <span class="lineup-tag">Special Guest</span>
+      </div>
+      <div class="lineup-item reveal">
+        <span class="lineup-name">TBA</span>
+        <span class="lineup-tag">DJ Set</span>
+      </div>
+      <div class="lineup-item reveal">
+        <span class="lineup-name">TBA</span>
+        <span class="lineup-tag">Opening</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================================
+    SECCIÓN TICKETS
+    TODO: reemplazar "$X" con precios reales.
+    TODO: conectar .tier-btn a pasarela de pago.
+    Ejemplo con MercadoPago:
+      <a href="https://mpago.la/TU_LINK" class="tier-btn">Comprar</a>
+  ============================================================ -->
+  <div class="ticket-section" id="tickets">
+    <div>
+      <h2 class="ticket-title">
+        <span class="accent">Conseguí tu lugar</span>
+        TICKETS
+      </h2>
+    </div>
+    <div class="ticket-tiers">
+      <div class="ticket-tier reveal">
+        <div class="tier-info">
+          <p class="tier-name">Early Bird</p>
+          <p class="tier-desc">Preventa limitada</p>
+        </div>
+        <span class="tier-price">$X</span> <!-- TODO: precio -->
+        <button class="tier-btn">Comprar</button>
+      </div>
+      <div class="ticket-tier reveal">
+        <div class="tier-info">
+          <p class="tier-name">General</p>
+          <p class="tier-desc">Acceso general al evento</p>
+        </div>
+        <span class="tier-price">$X</span>
+        <button class="tier-btn">Comprar</button>
+      </div>
+      <div class="ticket-tier reveal">
+        <div class="tier-info">
+          <p class="tier-name">VIP</p>
+          <p class="tier-desc">Zona exclusiva + acceso anticipado</p>
+        </div>
+        <span class="tier-price">$X</span>
+        <button class="tier-btn">Comprar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MARQUEE 2 — corre en sentido inverso al primero -->
+  <div class="marquee-wrap" style="background: var(--grey-1);">
+    <div class="marquee-track" style="animation-direction: reverse;">
+      <span>Bounce</span><span class="dot">·</span>
+      <span>New Chapter</span><span class="dot">·</span>
+      <span>Buenos Aires</span><span class="dot">·</span>
+      <span>2025</span><span class="dot">·</span>
+      <span>Espacio Simona</span><span class="dot">·</span>
+      <span>Colegiales</span><span class="dot">·</span>
+      <span>Trap</span><span class="dot">·</span>
+      <span>Hip Hop</span><span class="dot">·</span>
+      <span>Bounce</span><span class="dot">·</span>
+      <span>New Chapter</span><span class="dot">·</span>
+      <span>Buenos Aires</span><span class="dot">·</span>
+      <span>2025</span><span class="dot">·</span>
+      <span>Espacio Simona</span><span class="dot">·</span>
+      <span>Colegiales</span><span class="dot">·</span>
+      <span>Trap</span><span class="dot">·</span>
+      <span>Hip Hop</span><span class="dot">·</span>
+    </div>
+  </div>
+
+  <!-- ============================================================
+    FOOTER
+    TODO: reemplazar href="#" con URLs reales de redes sociales.
+  ============================================================ -->
+  <footer id="contact">
+    <div class="footer-logo">
+      <!-- Logo SVG en el footer — tamaño reducido (160px) -->
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 5389.43 831.11" style="width:160px;height:auto;fill:#ffffff;display:block;margin-bottom:10px;" aria-label="BOUNCE"><g><path d="m559.44,12.89H0v158.92h559.44c108.45,0,107.38,163.22,0,163.22H0v161.07h559.44c108.45,0,107.38,162.14,0,162.14H0v159.99h559.44c67.65,0,127.78-27.92,172.88-71.94,92.35-88.05,88.05-235.16,7.52-333.95,137.44-149.25,26.84-399.45-180.4-399.45Z"/><path d="m1310.04,0c-117.04,0-220.13,47.25-299.59,121.34-52.62,52.61-91.27,117.04-110.6,191.13h170.73c11.81-30.07,31.14-55.84,53.69-77.31,46.17-46.17,111.67-75.17,185.77-75.17s138.52,28.99,184.69,75.17c47.25,46.17,76.24,109.53,76.24,178.25s-28.99,136.37-76.24,182.54c-46.17,48.32-111.67,74.09-184.69,74.09s-139.59-25.77-185.77-74.09c-22.55-21.48-41.88-48.32-53.69-75.16h-170.73c19.33,71.94,57.98,137.44,110.6,190.06,79.46,74.09,182.54,120.27,299.59,120.27s220.13-46.17,297.44-120.27c76.24-77.31,124.56-180.39,124.56-297.44s-48.32-217.98-124.56-292.07C1530.17,47.25,1428.15,0,1310.04,0Z"/><path d="m2495.53,419.84c0,318.91-498.24,332.87-498.24,0V11.8h-159.99v408.04c0,525.08,819.3,540.11,819.3,0V11.8h-161.07v408.04Z"/><path d="m2760.76,411.27v408.04h161.07v-408.04c0-318.91,498.24-332.87,498.24,0v408.04h159.99v-408.04c0-525.08-819.3-540.11-819.3,0Z"/><path d="m4108.37,159.99c74.09,0,139.59,28.99,185.77,75.17,22.55,21.47,41.88,47.25,53.69,77.31h170.73c-19.33-74.09-57.98-138.52-110.6-191.13-79.46-74.09-182.54-121.34-299.59-121.34s-220.13,47.25-297.44,121.34c-76.24,74.09-124.56,179.32-124.56,292.07s48.32,220.13,124.56,297.44c77.31,74.09,179.32,120.27,297.44,120.27s220.13-46.17,299.59-120.27c52.62-52.61,91.27-118.11,110.6-190.06h-170.73c-11.81,26.84-31.14,53.69-53.69,75.16-46.17,48.32-111.67,74.09-185.77,74.09s-138.52-25.77-184.69-74.09c-47.25-46.17-76.24-110.6-76.24-182.54s28.99-132.08,76.24-178.25c46.17-46.17,111.67-75.17,184.69-75.17Z"/><path d="m4868.64,171.81h520.79V12.89h-520.79c-205.09,0-309.25,250.19-180.39,399.45-118.12,173.96-32.21,405.89,180.39,405.89h520.79v-159.99h-520.79c-103.08,0-104.15-162.14,0-162.14h520.79v-161.07h-520.79c-106.3,0-102.01-163.22,0-163.22Z"/></g></svg>
+      <span class="sub">New Chapter — Buenos Aires</span>
+    </div>
+    <div class="footer-right">
+      <div class="footer-social">
+        <a href="#">Instagram</a> <!-- TODO: link real -->
+        <a href="#">TikTok</a>
+        <a href="#">Twitter</a>
+      </div>
+      <p class="footer-copy">© 2025 Bounce. Todos los derechos reservados.</p>
+    </div>
+  </footer>
+
+  <script>
+    // ============================================================
+    //  CURSOR PERSONALIZADO
+    //  Mueve el div#cursor siguiendo el mouse.
+    //  .hover se agrega al pasar sobre links y botones.
+    // ============================================================
+    const cursor = document.getElementById('cursor');
+
+    document.addEventListener('mousemove', e => {
+      cursor.style.left = e.clientX + 'px';
+      cursor.style.top  = e.clientY + 'px';
+    });
+
+    document.querySelectorAll('a, button, .lineup-item').forEach(el => {
+      el.addEventListener('mouseenter', () => cursor.classList.add('hover'));
+      el.addEventListener('mouseleave', () => cursor.classList.remove('hover'));
+    });
+
+    // ============================================================
+    //  SCROLL REVEAL
+    //  Cuando un .reveal entra al viewport → agrega .visible.
+    //  data-delay escalonado: cada elemento aparece con 80ms de diferencia.
+    //  threshold: 0.15 → se activa cuando el 15% del elemento es visible.
+    // ============================================================
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          setTimeout(() => {
+            entry.target.classList.add('visible');
+          }, (entry.target.dataset.delay || 0) * 80);
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.reveal').forEach((el, i) => {
+      el.dataset.delay = i % 4; // delays: 0, 80ms, 160ms, 240ms, 0, 80ms...
+      observer.observe(el);
+    });
+  </script>
+</body>
+</html>
